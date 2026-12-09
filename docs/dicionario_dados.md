@@ -18,3 +18,15 @@ pct_mulheres, pct_confirmados, anos_com_dado.
 - Diferenças entre grupos nas variáveis do modelo existem por construção; os achados vêm das externas.
 - `populacao_media` fica de fora do modelo (evita redundância/ruído de municípios pequenos); entra na interpretação.
 - Municípios com poucos casos: critério mínimo definido em `src/config.py` (`MIN_CASOS_TOTAL`).
+
+## Base complementar de 2024
+
+O arquivo `data/processed/incidencia_2024_municipios.csv` tem uma linha por
+município. Use `cod_mun7` para vinculá-lo à base municipal e aos grupos.
+
+| Variável | Descrição |
+|---|---|
+| `cod_mun7`, `nome`, `uf` | Código IBGE de sete dígitos, nome do município e sigla da UF |
+| `populacao_2024` | População municipal em 2024, em habitantes |
+| `casos_provaveis_2024` | Notificações de casos prováveis em 2024 por município de residência |
+| `incidencia_2024` | Casos prováveis em 2024 por 100 mil habitantes |

@@ -10,6 +10,7 @@ interpretação dos perfis municipais.
 | `notebooks/` | 01, preparação de atributos. 02, descrição das variáveis |
 | `docs/` | Dicionário dos dados |
 | `data/processed/features_municipios.csv` | Base municipal de referência para rodar os notebooks |
+| `data/processed/incidencia_2024_municipios.csv` | Incidência municipal de 2024 para caracterizar os grupos |
 | `reports/` | Destino de tabelas e figuras da análise |
 | `.agents/specs/` | Escopo, fontes, banco, decisões e registro de IA |
 | `.agents/skills/` | Orientação do projeto, extração, EDA, agrupamento e registro de IA |

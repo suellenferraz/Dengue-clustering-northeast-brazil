@@ -2,6 +2,7 @@
 !/data/processed/
 /data/processed/*
 !/data/processed/features_municipios.csv
+!/data/processed/incidencia_2024_municipios.csv
 .env
 .env.*
 !.env.example

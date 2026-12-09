@@ -18,8 +18,9 @@ de leitura e com as tabelas da Unidade 2 no caminho de busca da sessão. Exporte
 o resultado para `data/processed/features_municipios.csv`.
 
 - O recorte do agrupamento segue a Unidade 2, de 2000 a 2025, pelo ano da
-  notificação. Para destacar 2024 nos resultados, extraia a incidência desse ano
-  separadamente por município.
+  notificação. Para destacar 2024 nos resultados, use a
+  [consulta anual](../../src/clustering/incidencia_2024_municipios.sql) e a
+  [base complementar de 2024](../../data/processed/incidencia_2024_municipios.csv).
 - A saída tem uma linha por município do Nordeste com pelo menos um ano de
   população positiva. Um ano com população válida e sem casos entra com
   incidência zero. O coeficiente de variação fica vazio se a média for zero.
@@ -44,3 +45,7 @@ tabelas do esquema `public` foram recuperadas do backup
 PostgreSQL, com as contagens conferidas contra o conteúdo do backup.
 O CSV local reúne 1.794 municípios de nove UFs, sem códigos municipais
 duplicados, com 17 colunas e cobertura de 18 a 26 anos por município.
+
+A extração complementar usou o mesmo backup e recuperou 345.601 casos
+prováveis de 2024. A base complementar contém exatamente os mesmos 1.794
+códigos IBGE da base do agrupamento, todos com população positiva em 2024.
