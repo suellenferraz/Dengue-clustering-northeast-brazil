@@ -2,8 +2,9 @@
 
 ## Dados e atributos
 
-- A extração inicial segue a contagem de casos prováveis por ano de
-  notificação da Unidade 2, com janela de 2000 a 2025.
+- Por orientação do professor, os atributos do agrupamento usam todos os
+  anos do recorte da Unidade 2, de 2000 a 2025, incluindo 2024. A contagem
+  usa casos prováveis por ano de notificação.
 - A incidência usa casos por 100 mil habitantes. O limiar anual de alta
   incidência é 300 por 100 mil.
 - A sazonalidade usa a média circular do mês de sintomas. A direção média é
@@ -25,6 +26,10 @@
   até a comparação com dados reais.
 
 ## Interpretação e comunicação
+
+- Destaque 2024 na caracterização dos grupos. Compare a incidência de 2024
+  com o histórico de cada perfil e interprete essa comparação como descritiva,
+  pois 2024 também contribui para os atributos do agrupamento.
 
 - Descreva os grupos nas unidades originais dos indicadores e use as
   variáveis externas para contextualizar os perfis.

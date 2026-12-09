@@ -17,7 +17,9 @@ Execute [a consulta de atributos](../../src/clustering/features_municipios.sql) 
 de leitura e com as tabelas da Unidade 2 no caminho de busca da sessão. Exporte
 o resultado para `data/processed/features_municipios.csv`.
 
-- O período da extração segue a Unidade 2, de 2000 a 2025, pelo ano da notificação.
+- O recorte do agrupamento segue a Unidade 2, de 2000 a 2025, pelo ano da
+  notificação. Para destacar 2024 nos resultados, extraia a incidência desse ano
+  separadamente por município.
 - A saída tem uma linha por município do Nordeste com pelo menos um ano de
   população positiva. Um ano com população válida e sem casos entra com
   incidência zero. O coeficiente de variação fica vazio se a média for zero.
