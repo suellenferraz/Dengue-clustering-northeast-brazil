@@ -1,0 +1,35 @@
+# Banco e dados derivados da Unidade 3
+
+A Unidade 3 consulta o PostgreSQL da Unidade 2 em modo somente leitura.
+Confira no catálogo do banco o esquema das tabelas de origem.
+
+```sql
+SELECT table_schema, table_name, table_type
+FROM information_schema.tables
+WHERE table_name IN (
+    'municipio', 'estado', 'populacao_municipio_ano',
+    'notificacao_dengue_ne'
+)
+ORDER BY table_schema, table_name;
+```
+
+Execute [a consulta de atributos](../../src/clustering/features_municipios.sql) com acesso
+de leitura e com as tabelas da Unidade 2 no caminho de busca da sessão. Exporte
+o resultado para `data/processed/features_municipios.csv`.
+
+- O período da extração segue a Unidade 2, de 2000 a 2025, pelo ano da notificação.
+- A saída tem uma linha por município do Nordeste com pelo menos um ano de
+  população positiva. Um ano com população válida e sem casos entra com
+  incidência zero. O coeficiente de variação fica vazio se a média for zero.
+- O cálculo inicial usa a contagem de casos prováveis da Unidade 2. A
+  sazonalidade usa o mês de início dos sintomas, quando válido. O seno e o
+  cosseno ficam vazios quando a direção média é indefinida.
+- O resultado inclui o total de casos para definir e justificar o corte mínimo
+  da amostra. Porte, capital e classe do funil podem ser anexados pelo código IBGE.
+  O filtro da amostra e a padronização dos atributos ficam na preparação para
+  o modelo.
+
+Use `cod_mun7` para ligar a base municipal, os rótulos do agrupamento e as
+variáveis externas. Registre período, filtros e configuração do modelo junto
+às saídas para reproduzir a amostra e os resultados. Use `reports/tables/`
+para tabelas de análise e `reports/figures/` para figuras.
