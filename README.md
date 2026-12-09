@@ -1,0 +1,31 @@
+# Agrupamento dos municípios do Nordeste por perfil de dengue
+
+Projeto da Unidade 3 da disciplina IMD1151, Ciência de Dados. O fluxo vai da
+preparação dos atributos com SINAN e IBGE ao agrupamento, à validação e à
+interpretação dos perfis municipais.
+
+| Caminho | Conteúdo |
+|---|---|
+| `src/clustering/` | Consulta de extração dos atributos municipais |
+| `notebooks/` | 01, preparação de atributos. 02, descrição das variáveis |
+| `docs/` | Dicionário dos dados |
+| `data/processed/features_municipios.csv` | Base municipal de referência para rodar os notebooks |
+| `reports/` | Destino de tabelas e figuras da análise |
+| `.agents/specs/` | Escopo, fontes, banco, decisões e registro de IA |
+| `.agents/skills/` | Orientação do projeto, extração, EDA, agrupamento e registro de IA |
+
+## Como rodar
+
+Na raiz do repositório, instale as dependências e abra o JupyterLab.
+
+```sh
+python -m pip install -r requirements.txt
+python -m jupyter lab
+```
+
+Abra os notebooks 01 e 02 nessa ordem. Ambos leem o
+[CSV municipal](data/processed/features_municipios.csv) diretamente e podem
+ser executados sem configurar PostgreSQL. O notebook 01 confere a base e o
+02 descreve, transforma e padroniza os atributos candidatos.
+Para atualizar o CSV a partir da fonte, consulte a
+[spec do banco](.agents/specs/02_banco.md).

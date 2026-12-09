@@ -1,4 +1,7 @@
-/data/
+/data/*
+!/data/processed/
+/data/processed/*
+!/data/processed/features_municipios.csv
 .env
 .env.*
 !.env.example
