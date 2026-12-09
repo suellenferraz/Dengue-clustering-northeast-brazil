@@ -33,3 +33,12 @@ Use `cod_mun7` para ligar a base municipal, os rótulos do agrupamento e as
 variáveis externas. Registre período, filtros e configuração do modelo junto
 às saídas para reproduzir a amostra e os resultados. Use `reports/tables/`
 para tabelas de análise e `reports/figures/` para figuras.
+
+## Extração de 09/12/2026
+
+O PostgreSQL da Unidade 2 não respondeu na porta configurada. As quatro
+tabelas do esquema `public` foram recuperadas do backup
+`dengue-eda_completo_2026-11-13.dump` em uma instância temporária de
+PostgreSQL, com as contagens conferidas contra o conteúdo do backup.
+O CSV local reúne 1.794 municípios de nove UFs, sem códigos municipais
+duplicados, com 17 colunas e cobertura de 18 a 26 anos por município.
