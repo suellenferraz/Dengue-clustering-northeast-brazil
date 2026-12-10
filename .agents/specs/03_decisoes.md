@@ -13,8 +13,11 @@
   2013–2025 e 2000–2012. Registre a cobertura populacional de cada bloco.
 - A descrição das variáveis deve registrar cobertura, valores ausentes,
   assimetria, outliers, correlação e efeito das transformações.
-- O corte mínimo de casos, o tratamento das ausências e a seleção final de
-  atributos ficam pendentes até a inspeção da base real.
+- O modelo principal usa incidência média, CV, concentração sazonal e
+  tendência temporal. A frequência de anos de alta incidência serve para
+  caracterizar os grupos. Sua correlação de Pearson com a incidência média
+  após log1p é 0,83.
+- O corte mínimo de casos e o tratamento final das ausências seguem em aberto.
 
 ## Agrupamento e validação
 
