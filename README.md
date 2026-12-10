@@ -7,7 +7,7 @@ interpretação dos perfis municipais.
 | Caminho | Conteúdo |
 |---|---|
 | `src/clustering/` | Consulta de extração dos atributos municipais |
-| `notebooks/` | 01, preparação de atributos. 02, descrição das variáveis |
+| `notebooks/` | 01, preparação de atributos. 02, descrição das variáveis. 03, K-Means e seleção de k |
 | `docs/` | Dicionário dos dados |
 | `data/processed/features_municipios.csv` | Base municipal de referência para rodar os notebooks |
 | `data/processed/incidencia_2024_municipios.csv` | Incidência municipal de 2024 para caracterizar os grupos |
@@ -24,9 +24,12 @@ python -m pip install -r requirements.txt
 python -m jupyter lab
 ```
 
-Abra os notebooks 01 e 02 nessa ordem. Ambos leem o
+Abra os notebooks 01, 02 e 03 nessa ordem. Os três leem o
 [CSV municipal](data/processed/features_municipios.csv) diretamente e podem
 ser executados sem configurar PostgreSQL. O notebook 01 confere a base e o
-02 descreve, transforma e padroniza os atributos candidatos.
+02 descreve, transforma e padroniza os atributos selecionados. O
+[notebook 03](notebooks/03_kmeans.ipynb) compara cotovelo e silhueta e grava
+as [métricas](reports/tables/kmeans_metricas.csv) e os
+[grupos por município](reports/tables/kmeans_grupos_municipios.csv).
 Para atualizar o CSV a partir da fonte, consulte a
 [spec do banco](.agents/specs/02_banco.md).

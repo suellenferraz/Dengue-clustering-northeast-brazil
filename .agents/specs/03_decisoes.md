@@ -27,8 +27,9 @@
   grupos. A escolha final deve considerar também a interpretação dos perfis.
 - Avalie estabilidade sob mudanças relevantes de semente, amostra ou
   atributos. Registre as condições testadas e como os resultados variaram.
-- Método final, número de grupos e critérios de seleção permanecem em aberto
-  até a comparação com dados reais.
+- Na CP2, o K-Means inicial avaliou k de 2 a 8 com 30 inicializações por
+  ajuste e semente 42. Adotou k=2 por ter a maior silhueta média (0,2465).
+  O cotovelo apontou k=4, mantido como alternativa para comparação dos perfis.
 
 ## Interpretação e comunicação
 
