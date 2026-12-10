@@ -16,7 +16,7 @@ casos_anuais AS (
     GROUP BY cod_mun7, ano
 ),
 incidencias AS (
-    SELECT pop.cod_mun7, pop.populacao,
+    SELECT pop.cod_mun7, pop.ano, pop.populacao,
            100000.0 * coalesce(c.casos, 0) / pop.populacao AS incidencia
     FROM populacao_municipio_ano pop
     CROSS JOIN periodo p
@@ -29,7 +29,11 @@ resumo_anual AS (
            stddev_pop(incidencia) / nullif(avg(incidencia), 0) AS inc_cv,
            avg((incidencia >= 300)::int) AS prop_anos_alta,
            ln(1 + max(incidencia)) AS pico_max_log,
-           avg(populacao) AS populacao_media, count(*) AS anos_com_dado
+           avg(populacao) AS populacao_media, count(*) AS anos_com_dado,
+           avg(incidencia) FILTER (WHERE ano BETWEEN 2013 AND 2025)
+               - avg(incidencia) FILTER (WHERE ano BETWEEN 2000 AND 2012) AS tendencia_inc,
+           count(*) FILTER (WHERE ano BETWEEN 2000 AND 2012) AS anos_com_dado_2000_2012,
+           count(*) FILTER (WHERE ano BETWEEN 2013 AND 2025) AS anos_com_dado_2013_2025
     FROM incidencias
     GROUP BY cod_mun7
 ),
@@ -56,7 +60,8 @@ SELECT m.cod_mun7, m.nome, e.sigla AS uf,
        CASE WHEN s.sazon_r > 1e-12 THEN s.media_cos / s.sazon_r END AS sazon_cos,
        s.sazon_r AS "sazon_R", a.populacao_media, a.anos_com_dado,
        coalesce(s.casos_total, 0) AS casos_total,
-       s.idade_mediana, s.pct_60mais, s.pct_mulheres, s.pct_confirmados
+       s.idade_mediana, s.pct_60mais, s.pct_mulheres, s.pct_confirmados,
+       a.tendencia_inc, a.anos_com_dado_2000_2012, a.anos_com_dado_2013_2025
 FROM resumo_anual a
 JOIN municipio m USING (cod_mun7)
 JOIN estado e ON e.uf_cod = m.uf_cod

@@ -9,6 +9,12 @@
 | pico_max_log | log1p da incidência máxima anual | padronização |
 | sazon_sin, sazon_cos | mês médio circular (ângulo) codificado em seno/cosseno | padronização |
 | sazon_R | concentração circular (0–1) | padronização |
+| tendencia_inc | incidência média anual de 2013–2025 menos a de 2000–2012, em casos prováveis por 100 mil habitantes | padronização |
+
+`anos_com_dado_2000_2012` e `anos_com_dado_2013_2025` contam os anos com
+população válida em cada bloco. Anos com população válida e zero casos
+entram como incidência zero. A tendência fica ausente se um bloco não
+tiver população válida em nenhum ano.
 
 ## Variáveis externas (NÃO entram no modelo)
 uf, populacao_media, porte (faixas), capital (bool), classe_funil, idade_mediana, pct_60mais,

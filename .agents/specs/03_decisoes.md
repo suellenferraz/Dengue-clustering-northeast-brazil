@@ -9,6 +9,8 @@
   incidência é 300 por 100 mil.
 - A sazonalidade usa a média circular do mês de sintomas. A direção média é
   representada por seno e cosseno e a concentração por `sazon_R`.
+- A tendência é a diferença entre as médias anuais de incidência de
+  2013–2025 e 2000–2012. Registre a cobertura populacional de cada bloco.
 - A descrição das variáveis deve registrar cobertura, valores ausentes,
   assimetria, outliers, correlação e efeito das transformações.
 - O corte mínimo de casos, o tratamento das ausências e a seleção final de
