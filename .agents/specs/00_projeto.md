@@ -1,8 +1,8 @@
 # Projeto da Unidade 3
 
-O projeto investiga quais municípios do Nordeste apresentam perfis semelhantes
-de incidência, variação anual e sazonalidade da dengue. A Unidade 3 reaproveita a
-base tratada do SINAN e do IBGE da Unidade 2.
+O projeto investiga como os municípios do Nordeste podem ser agrupados pela
+intensidade, variabilidade, sazonalidade e evolução temporal da dengue. A
+Unidade 3 reaproveita a base tratada do SINAN e do IBGE da Unidade 2.
 
 O município de residência, identificado por `cod_mun7`, é a unidade de análise.
 
@@ -12,9 +12,9 @@ O município de residência, identificado por `cod_mun7`, é a unidade de análi
 | Modelagem e avaliação (CP2) | Ajustar agrupamentos, comparar configurações e avaliar a qualidade e a estabilidade | Resultados reproduzíveis, justificativa da solução e diagnóstico dos grupos |
 | Interpretação e entrega | Caracterizar os grupos, explorar variáveis externas e reunir evidências | Perfis municipais, tabelas e figuras com método, limitações e conclusões |
 
-A preparação e uma primeira modelagem com K-Means estão feitas. O corte mínimo
-da amostra, a comparação dos perfis e a interpretação seguem abertos. O
-andamento de cada item está nas [tarefas](07_tarefas.md).
+A preparação, a modelagem com K-Means em dois grupos e a interpretação nos
+notebooks estão feitas. Faltam a comparação com a Unidade 2, o relatório e os
+slides. O andamento de cada item está nas [tarefas](07_tarefas.md).
 
 ## Specs
 

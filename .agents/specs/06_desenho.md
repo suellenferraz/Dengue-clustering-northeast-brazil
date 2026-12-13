@@ -39,12 +39,12 @@ A extração exige o banco. Do CSV em diante, tudo roda localmente.
 
 | Item | Configuração |
 |---|---|
-| Amostra | 1.794 municípios, sem corte mínimo de casos (ainda em aberto) |
+| Amostra | 1.794 municípios, sem corte mínimo de casos (decisão do grupo) |
 | Atributos | `inc_media`, `inc_cv`, `sazon_R`, `tendencia_inc` |
 | Transformações | `log1p` em `inc_media` e `inc_cv`, depois `StandardScaler` nos quatro |
 | Método | K-Means, k de 1 a 8 (silhueta a partir de 2), `n_init=30`, semente 42 |
 | Escolha | Maior silhueta: k=2 (0,2465). Cotovelo: k=4, mantido para comparação |
-| Grupos | 1.150 e 644 municípios, numerados pela incidência média do centro |
+| Grupos | 1. Estável, sem crescimento (1.150). 2. Em alta e concentrada (644). Numerados pela incidência média do centro |
 | Estabilidade | ARI de 0,9799 a 0,9888 nas sementes 7, 13, 21, 71 e 99 |
 
 A silhueta baixa indica separação limitada entre os grupos, mesmo com rótulos
