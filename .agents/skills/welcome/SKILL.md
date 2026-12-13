@@ -7,7 +7,8 @@ description: Orienta quem começa ou retoma o projeto de agrupamento dos municí
 
 Leia o [escopo do projeto](../../specs/00_projeto.md) para entender a pergunta
 de pesquisa e consulte o [README](../../../README.md) para localizar os arquivos.
-Identifique a etapa da tarefa e confira quais entregas e verificações já foram feitas.
+Identifique a etapa da tarefa e confira nas [tarefas](../../specs/07_tarefas.md) quais
+entregas e verificações já foram feitas.
 
 - **Preparação dos dados:** consulte as [fontes](../../specs/01_fontes.md) e a
   [spec do banco](../../specs/02_banco.md) para obter os dados e montar os atributos municipais.

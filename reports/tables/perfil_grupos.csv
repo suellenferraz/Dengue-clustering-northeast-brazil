@@ -1,0 +1,11 @@
+perfil,variavel,mediana,q1,q3,mediana_geral,diferenca,diferenca_pct
+"1 - Estável, sem crescimento",inc_media,185.0599,106.2680,318.6475,205.8107,-20.7508,-10.0825
+"1 - Estável, sem crescimento",inc_cv,1.4651,1.2756,1.7074,1.6584,-0.1933,-11.6537
+"1 - Estável, sem crescimento",sazon_R,0.5012,0.4107,0.5951,0.5659,-0.0647,-11.4357
+"1 - Estável, sem crescimento",tendencia_inc,-19.0238,-109.8059,63.8860,21.6907,-40.7145,
+"1 - Estável, sem crescimento",prop_anos_alta,0.1923,0.0769,0.3077,0.1923,0.0000,0.0000
+2 - Em alta e concentrada,inc_media,251.3455,145.4105,427.2278,205.8107,45.5348,22.1246
+2 - Em alta e concentrada,inc_cv,2.1386,1.8527,2.5914,1.6584,0.4802,28.9540
+2 - Em alta e concentrada,sazon_R,0.6846,0.6058,0.7455,0.5659,0.1187,20.9695
+2 - Em alta e concentrada,tendencia_inc,175.0611,21.3366,384.9912,21.6907,153.3704,
+2 - Em alta e concentrada,prop_anos_alta,0.1923,0.1154,0.2692,0.1923,0.0000,0.0000
