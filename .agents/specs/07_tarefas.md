@@ -28,7 +28,7 @@ resultado gerado e conferido no repositório.
 - [x] Cruzar os grupos com UF, porte, mês, sexo e idade (R12)
 - [x] Salvar tabelas e figuras em `reports/` (R13)
 - [x] Escrever limitações e respostas às perguntas no notebook 04 (R14)
-- [ ] Comparar com a análise da Unidade 2 no notebook 04 (R20)
+- [x] Comparar com a análise da Unidade 2 no notebook 04 (R20)
 
 ## Entrega, até 16/12/2026 às 23h59
 
@@ -39,5 +39,5 @@ resultado gerado e conferido no repositório.
 
 ## Ordem sugerida
 
-Primeiro a comparação com a Unidade 2, que alimenta o relatório e os slides. Os
-slides vêm antes do relatório se a apresentação for em 14/12.
+Faltam os slides e o relatório, que usam a comparação com a Unidade 2 do
+notebook 04.

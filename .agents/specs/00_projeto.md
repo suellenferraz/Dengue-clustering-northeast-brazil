@@ -13,8 +13,8 @@ O município de residência, identificado por `cod_mun7`, é a unidade de análi
 | Interpretação e entrega | Caracterizar os grupos, explorar variáveis externas e reunir evidências | Perfis municipais, tabelas e figuras com método, limitações e conclusões |
 
 A preparação, a modelagem com K-Means em dois grupos e a interpretação nos
-notebooks estão feitas. Faltam a comparação com a Unidade 2, o relatório e os
-slides. O andamento de cada item está nas [tarefas](07_tarefas.md).
+notebooks, incluindo a comparação com a Unidade 2, estão feitas. Faltam o
+relatório e os slides. O andamento de cada item está nas [tarefas](07_tarefas.md).
 
 ## Specs
 
