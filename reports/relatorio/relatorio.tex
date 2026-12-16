@@ -1,0 +1,405 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx}
+\usepackage[left=3cm,top=3cm,right=2cm,bottom=2cm]{geometry}
+\usepackage{graphicx,xcolor,float,tabularx,booktabs,enumitem,setspace,indentfirst,microtype}
+\usepackage[font=small,labelfont=bf,labelsep=endash]{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\figurename}{Figura}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\emergencystretch=2em
+\begin{document}
+\begin{titlepage}\centering\singlespacing
+\includegraphics[height=3cm]{logo.png}\par\vspace{1cm}
+{\large UNIVERSIDADE FEDERAL DO RIO GRANDE DO NORTE\par\vspace{4mm}
+IMD1151 - CIÊNCIA DE DADOS\par}
+\vspace{3.5cm}
+{\LARGE\bfseries Dengue no Nordeste: perfis epidemiológicos dos municípios\par\vspace{6mm}}
+{\Large Relatório Técnico Final\par}
+\vspace{3.5cm}
+{\large MARIA CLARA DA SILVA BEZERRA\par\vspace{3mm}
+RAYANI GOMES BEZERRA\par\vspace{3mm}
+SUELLEN RAYSSA BARBOSA FERRAZ\par}
+\vfill
+{\large NATAL/RN\par\vspace{3mm}16/12/2026\par}
+\end{titlepage}
+\clearpage\section*{Resumo}
+
+Este relatório apresenta a segmentação dos municípios do Nordeste brasileiro segundo o comportamento da dengue entre 2000 e 2025. A partir de notificações do SINAN e de dados populacionais do IBGE, cada um dos 1.794 municípios foi descrito por quatro indicadores: incidência média, variabilidade entre os anos, concentração sazonal dos casos e tendência temporal. Após transformação e padronização das variáveis, aplicou-se o algoritmo K-Means, com o número de grupos avaliado pelo método do cotovelo e pelo coeficiente de silhueta.
+
+
+Foram identificados dois perfis: “Estável, sem crescimento”, com 1.150 municípios (64\%), e “Em alta e concentrada”, com 644 (36\%), caracterizado por surtos mais irregulares, casos concentrados em poucos meses e crescimento no período recente. Os dois perfis ocorrem nos nove estados. O perfil em alta é mais frequente nos municípios pequenos (41\% daqueles com até 10 mil habitantes, contra 10\% daqueles com mais de 100 mil), e o ano de 2024 ficou acima do histórico nesse grupo e abaixo no grupo estável. A separação entre os grupos é limitada (silhueta de 0,25), de modo que os resultados devem ser lidos como perfis predominantes.
+
+
+\noindent Palavras-chave: dengue; agrupamento; K-Means; Nordeste; vigilância epidemiológica.
+
+
+\noindent Código-fonte:\\
+\url{https://github.com/suellenferraz/Dengue-clustering-northeast-brazil}
+
+\noindent Dashboard:\\
+\url{https://observatorio-dengue-ne.vercel.app}
+
+\clearpage\begingroup\singlespacing\tableofcontents\endgroup
+\clearpage\section{Introdução}
+\subsection{Contextualização}
+
+A dengue é uma arbovirose transmitida principalmente pelo mosquito Aedes aegypti e representa um problema persistente de saúde pública na região Nordeste do Brasil. A ocorrência da doença, porém, não é uniforme: ela varia entre os territórios, entre os meses de um mesmo ano e ao longo dos anos, alternando períodos de baixa transmissão e epidemias.
+
+
+Na segunda unidade da disciplina, realizamos uma análise exploratória das notificações de dengue no Nordeste, considerando aspectos temporais, geográficos e demográficos. Essa análise evidenciou diferenças de incidência entre os estados, padrões sazonais e um crescimento expressivo das notificações em 2024. No entanto, cada dimensão foi examinada separadamente, o que não permitia dizer quais municípios se comportam de forma semelhante quando essas características são consideradas em conjunto.
+
+
+Este projeto dá continuidade a esse estudo por meio do aprendizado de máquina não supervisionado. Partindo da pergunta “a dengue é igual em todo o Nordeste?”, buscamos agrupar os municípios da região segundo a intensidade, a variabilidade, a sazonalidade e a evolução temporal da doença.
+
+\subsection{Justificativa}
+
+Municípios com incidências médias parecidas podem ter dinâmicas muito diferentes: em um, os casos podem se distribuir de forma relativamente estável. Em outro, podem se concentrar em poucos meses e em surtos irregulares. Identificar esses perfis contribui para compreender a dinâmica regional da dengue e pode subsidiar o direcionamento de ações de prevenção e de vigilância epidemiológica.
+
+
+Optamos por manter a base de dados da segunda unidade, conforme recomendado na disciplina. Ela reúne as notificações de dengue do Sistema de Informação de Agravos de Notificação (SINAN) e dados populacionais do Instituto Brasileiro de Geografia e Estatística (IBGE), cobrindo 1.794 municípios dos nove estados nordestinos entre 2000 e 2025. O período longo permite construir indicadores de variabilidade e de tendência, e os dados populacionais permitem comparar municípios de portes diferentes por meio da incidência por 100 mil habitantes.
+
+\subsection{Objetivos}
+
+O objetivo geral é identificar e caracterizar grupos de municípios do Nordeste brasileiro com padrões semelhantes de ocorrência da dengue. Os objetivos específicos são:
+
+\begin{itemize}
+\item Construir indicadores epidemiológicos municipais a partir dos dados utilizados na segunda unidade;
+\item Identificar grupos de municípios com comportamentos semelhantes por meio de um algoritmo de agrupamento;
+\item Caracterizar os grupos quanto à intensidade, à variabilidade, à sazonalidade e à evolução temporal da doença;
+\item Investigar a relação entre os grupos e características geográficas, temporais e demográficas;
+\item Avaliar o que o agrupamento revela em relação à análise exploratória da segunda unidade.
+\end{itemize}
+\subsection{Perguntas de pesquisa}
+
+O agrupamento deve responder às cinco perguntas definidas no início do projeto:
+
+\begin{itemize}
+\item Quais perfis epidemiológicos podem ser identificados entre os municípios do Nordeste brasileiro?
+\item Existem municípios de diferentes estados que apresentam padrões semelhantes de ocorrência da dengue?
+\item Quais grupos apresentam maior intensidade, variabilidade ou concentração sazonal dos casos?
+\item O aumento expressivo dos casos de dengue em 2024 afetou de maneira semelhante os diferentes perfis de municípios?
+\item Existem diferenças na composição demográfica dos casos de dengue entre os grupos identificados?
+\end{itemize}
+\clearpage\section{Descrição da Base de Dados}
+\subsection{Origem dos dados}
+
+O projeto utiliza a mesma base de dados da segunda unidade, construída a partir de duas fontes públicas: as notificações de dengue do Sistema de Informação de Agravos de Notificação (SINAN), disponibilizadas pelo Ministério da Saúde no OpenDataSUS (BRASIL, [2026]), e a população municipal do Instituto Brasileiro de Geografia e Estatística (IBGE), obtida pela API SIDRA (IBGE, [2026]). A coleta, a limpeza e o tratamento das notificações foram realizados na segunda unidade e resultaram em uma tabela com cerca de 5,6 milhões de notificações de residentes do Nordeste.
+
+
+Para o agrupamento, esses registros foram reorganizados em nível municipal, considerando os casos prováveis por ano de notificação entre 2000 e 2025. A incidência foi calculada em casos por 100 mil habitantes, o que permite comparar municípios de portes diferentes.
+
+\subsection{Características gerais}
+
+A base final tem uma linha por município, identificado pelo código de sete dígitos do IBGE. São 1.794 municípios dos nove estados do Nordeste, 20 colunas e 4.178.450 casos prováveis no período. A população média dos municípios vai de cerca de 1,3 mil a 2,7 milhões de habitantes, com mediana de cerca de 14 mil. Esse total inclui 80.029 registros sinalizados como possíveis duplicatas. O dashboard do projeto exclui esses registros e, por isso, apresenta 4.098.421 casos prováveis no mesmo período. As variáveis podem ser organizadas em cinco conjuntos:
+
+\begin{itemize}
+\item Identificação (categóricas e código): código IBGE, nome do município e UF;
+\item Variáveis do agrupamento (numéricas contínuas): incidência média anual, coeficiente de variação da incidência, concentração sazonal dos casos e tendência temporal;
+\item Indicadores complementares (numéricos): proporção de anos de alta incidência, incidência máxima anual em escala logarítmica e coordenadas do mês médio dos casos;
+\item Variáveis externas, usadas na interpretação dos grupos (numéricas): população média, idade mediana dos casos, percentual de casos em pessoas com 60 anos ou mais, percentual de mulheres e percentual de casos confirmados;
+\item Variáveis de cobertura e volume (inteiras): total de casos e número de anos com população válida, no período todo e em cada bloco usado no cálculo da tendência.
+\end{itemize}
+
+A incidência municipal de 2024, utilizada na comparação desse ano com o histórico dos grupos, está em um arquivo complementar, vinculado à base pelo código do município.
+
+\subsection{Qualidade dos dados}
+
+A base municipal não apresenta valores ausentes nem municípios duplicados, de modo que não foi necessário imputar valores ou excluir registros. Dos 1.794 municípios, 1.787 têm população válida nos 26 anos do período. Os sete restantes têm cobertura menor, com mínimo de 18 anos. Anos com população válida e nenhum caso notificado foram considerados como incidência zero.
+
+
+As variáveis apresentam grande amplitude. A incidência média anual, por exemplo, tem mediana de 206 casos por 100 mil habitantes e máximo de 2.288. Os valores extremos foram mantidos, por poderem representar surtos ou quedas reais, e o seu tratamento por transformação logarítmica é descrito na metodologia.
+
+
+Há duas ressalvas importantes. A primeira é que os dados são de notificação e, portanto, estão sujeitos a subnotificação e a diferenças de registro entre municípios e ao longo do tempo. A segunda é que, em municípios pequenos, poucos casos produzem grandes variações na taxa de incidência. Optamos por não aplicar um corte mínimo de casos, para cobrir toda a região, e tratamos essa instabilidade como uma limitação.
+
+\subsection{Síntese da análise exploratória da segunda unidade}
+
+A análise exploratória da segunda unidade examinou a mesma base em quatro frentes, cujos principais resultados foram:
+
+\begin{itemize}
+\item Incidência por estado e ano: o Rio Grande do Norte apresentou a maior incidência média (580 casos por 100 mil habitantes ao ano) e o Maranhão, a menor (99). O ano de 2024 teve a maior incidência regional da série, com 605 casos por 100 mil habitantes;
+\item Sazonalidade: o mês central de ocorrência no Nordeste foi abril, com diferenças entre os estados;
+\item Municípios atípicos: os municípios variam muito em torno da incidência do próprio estado, o que indica que a média estadual não descreve bem a situação local;
+\item Idade e sexo: a composição dos casos mudou pouco entre anos epidêmicos e não epidêmicos.
+\end{itemize}
+
+Essas análises trataram uma dimensão por vez. O agrupamento, descrito nas seções seguintes, combina intensidade, variabilidade, sazonalidade e tendência em cada município.
+
+\clearpage\section{Metodologia}
+\subsection{Framework adotado}
+
+O projeto foi conduzido com base no CRISP-DM (Cross-Industry Standard Process for Data Mining) (CHAPMAN et al., 2000). A compreensão do problema resultou nas perguntas de pesquisa e a compreensão dos dados partiu da análise exploratória da segunda unidade. A preparação consistiu na construção dos indicadores municipais, na sua descrição e na aplicação das transformações. A modelagem correspondeu ao agrupamento com K-Means e a avaliação combinou métricas internas, verificação de estabilidade e interpretação dos perfis. Por fim, a comunicação se deu por meio deste relatório, da apresentação oral e do repositório do projeto.
+
+\subsection{Seleção das variáveis}
+
+Cada município foi representado por quatro variáveis, correspondentes às quatro dimensões do problema de pesquisa:
+
+\begin{itemize}
+\item Intensidade: média das incidências anuais de casos prováveis por 100 mil habitantes, de 2000 a 2025;
+\item Variabilidade: coeficiente de variação das incidências anuais, que distingue municípios relativamente estáveis daqueles com grandes oscilações de um ano para outro;
+\item Sazonalidade: medida circular de concentração dos casos ao longo dos meses, de 0 a 1, em que valores próximos de 1 indicam casos concentrados em poucos meses;
+\item Tendência temporal: diferença entre a incidência média anual de 2013 a 2025 e a de 2000 a 2012, em que valores positivos indicam crescimento e negativos, redução.
+\end{itemize}
+
+A maior correlação de Pearson entre essas variáveis, após as transformações, foi de 0,35, entre o coeficiente de variação e a concentração sazonal. Nenhum par se mostrou próximo da redundância.
+
+
+A frequência de períodos epidêmicos, prevista como candidata no Checkpoint 0, foi operacionalizada como a proporção de anos com pelo menos 300 casos por 100 mil habitantes. Ela não entrou no modelo porque apresentou correlação de 0,80 com a incidência média na escala original e de 0,83 com a incidência média após a transformação logarítmica. Incluir as duas faria a intensidade pesar praticamente em dobro no cálculo das distâncias. A variável foi mantida para a caracterização dos grupos.
+
+
+Variáveis como UF, porte populacional, sexo, idade e incidência em 2024 isoladamente não foram usadas como atributos do modelo, e sim na interpretação dos grupos. O ano de 2024, porém, faz parte do período usado no cálculo das quatro variáveis, o que é considerado na leitura dos resultados.
+
+\subsection{Tratamento, transformações e escalonamento}
+
+As quatro variáveis estavam preenchidas para todos os 1.794 municípios, de modo que não houve imputação nem exclusão. Como são todas numéricas, também não foi necessária codificação.
+
+
+A incidência média e o coeficiente de variação apresentavam assimetria positiva (2,18 e 1,25) e receberam a transformação log1p, ou seja, ln(1 + x). Após a transformação, as assimetrias passaram a -0,67 e 0,64, respectivamente. A concentração sazonal tinha assimetria moderada (-0,41) e a tendência, que assume valores negativos, assimetria de 0,47. Ambas foram mantidas sem transformação logarítmica.
+
+
+O K-Means é sensível a valores extremos, que deslocam os centros dos grupos. Pelo critério de 1,5 vez o intervalo interquartil, o log1p reduziu os outliers da incidência média de 96 para 35 e os do coeficiente de variação de 70 para 28. A concentração sazonal tinha 17 e a tendência, 144. Os valores extremos não foram removidos, por poderem corresponder a surtos ou quedas reais, que são de interesse para o estudo.
+
+
+Por fim, as quatro variáveis foram padronizadas para média 0 e desvio padrão 1, com o StandardScaler. O escalonamento é necessário porque o desvio padrão da tendência é de cerca de 293, enquanto o das demais variáveis, após as transformações, é inferior a 1. Sem essa etapa, a tendência dominaria o cálculo das distâncias.
+
+\subsection{Algoritmo de agrupamento e parâmetros}
+
+Utilizamos o K-Means (LLOYD, 1982), algoritmo previsto no Checkpoint 0. A escolha se justifica por quatro fatores: as variáveis são numéricas, cada grupo é representado por um centro (o que facilita explicar os perfis a um leitor não especialista), o método é computacionalmente simples para 1.794 municípios e permite comparar soluções com diferentes números de grupos. Em contrapartida, ele exige definir o número de grupos previamente, é sensível à escala e a outliers e tende a formar grupos de formato arredondado.
+
+
+O algoritmo foi executado com a implementação do scikit-learn, com 30 inicializações por ajuste (n\_init = 30) e semente aleatória 42 (random\_state = 42).
+
+\subsection{Critério de escolha do número de grupos}
+
+Foram ajustadas soluções com 2 a 8 grupos (além de k = 1, como referência para a curva de inércia) e avaliados dois critérios: o método do cotovelo, que observa a redução da soma das distâncias quadráticas aos centros conforme k aumenta, e o coeficiente de silhueta médio (ROUSSEEUW, 1987), que mede conjuntamente a coesão interna e a separação entre os grupos. O tamanho dos grupos e a possibilidade de interpretá-los também foram considerados.
+
+
+Para verificar se a solução escolhida dependia da inicialização, o ajuste foi repetido com cinco outras sementes (7, 13, 21, 71 e 99), e as partições foram comparadas com a original por meio do índice de Rand ajustado (ARI) (HUBERT; ARABIE, 1985), em que 1 indica partições idênticas.
+
+\subsection{Ferramentas e bibliotecas}
+
+A análise foi desenvolvida em Python, em notebooks Jupyter, com pandas (MCKINNEY, 2010) e NumPy (HARRIS et al., 2020) para a manipulação dos dados, scikit-learn (PEDREGOSA et al., 2011) para o escalonamento, o agrupamento e as métricas, e Matplotlib (HUNTER, 2007) para as visualizações. A extração da base municipal utilizou SQL sobre o banco PostgreSQL construído na segunda unidade. O código é versionado com Git e disponibilizado no GitHub.
+
+\clearpage\section{Resultados}
+\subsection{Número de grupos}
+
+A Tabela 1 apresenta as métricas das soluções avaliadas. A maior silhueta média foi obtida com dois grupos (0,2465), com redução gradual para três e quatro grupos. O método do cotovelo apontou k = 4, mas a curva de inércia é suave, sem uma quebra acentuada, e a silhueta dessa solução é menor (0,2119). Adotamos, portanto, k = 2, que reúne a maior silhueta, grupos de tamanho expressivo e perfis de interpretação direta.
+
+\begin{table}[H]\centering\singlespacing\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Inércia, silhueta média e tamanho dos grupos por número de grupos}
+\begin{tabularx}{\textwidth}{CCCCC}\toprule
+\textbf{k} & \textbf{Inércia} & \textbf{Silhueta média} & \textbf{Menor grupo} & \textbf{Maior grupo} \\ \midrule
+2 & 5.504 & 0,2465 & 644 & 1.150 \\
+3 & 4.593 & 0,2340 & 296 & 935 \\
+4 & 3.910 & 0,2119 & 249 & 625 \\
+5 & 3.503 & 0,2026 & 237 & 481 \\
+6 & 3.150 & 0,2064 & 154 & 519 \\
+7 & 2.896 & 0,2085 & 90 & 453 \\
+8 & 2.688 & 0,2011 & 87 & 400 \\
+\bottomrule\end{tabularx}\end{table}
+
+A solução com dois grupos mostrou-se estável em relação à inicialização: nas cinco repetições com outras sementes, o ARI em relação à partição original variou de 0,980 a 0,989. O valor absoluto da silhueta, no entanto, é baixo, o que indica sobreposição entre os grupos. Eles devem ser lidos como perfis predominantes, e não como categorias nitidamente separadas.
+
+\subsection{Perfil dos grupos}
+
+A Tabela 2 compara os dois grupos entre si e com o conjunto dos municípios, nas unidades originais das variáveis, e a Figura 1 mostra as distribuições.
+
+\begin{table}[H]\centering\singlespacing\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Mediana e intervalo interquartil (Q1 a Q3) das variáveis por grupo, com a comparação em relação à mediana geral}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}CCCCC}\toprule
+\textbf{Variável} & \textbf{Mediana geral} & \textbf{Grupo 1: mediana (Q1 a Q3)} & \textbf{Grupo 1 vs. geral} & \textbf{Grupo 2: mediana (Q1 a Q3)} & \textbf{Grupo 2 vs. geral} \\ \midrule
+Incidência média (por 100 mil) & 206 & 185 (106 a 319) & -10\% & 251 (145 a 427) & +22\% \\
+Coeficiente de variação & 1,66 & 1,47 (1,28 a 1,71) & -12\% & 2,14 (1,85 a 2,59) & +29\% \\
+Concentração sazonal (0 a 1) & 0,57 & 0,50 (0,41 a 0,60) & -11\% & 0,68 (0,61 a 0,75) & +21\% \\
+Tendência (por 100 mil) & +22 & -19 (-110 a +64) & -41 casos & +175 (+21 a +385) & +153 casos \\
+Anos de alta incidência (fora do modelo) & 0,19 & 0,19 (0,08 a 0,31) & igual & 0,19 (0,12 a 0,27) & igual \\
+\bottomrule\end{tabularx}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{boxplots_grupos.png}\caption{Distribuição das quatro variáveis do modelo por grupo}\end{figure}
+
+O Grupo 1, que denominamos “Estável, sem crescimento”, reúne 1.150 municípios (64\%). Sua incidência mediana é 10\% inferior à geral, o coeficiente de variação e a concentração sazonal são cerca de 12\% e 11\% menores e a tendência mediana é levemente negativa (-19 casos por 100 mil habitantes). São municípios em que a dengue oscila menos entre os anos, se distribui mais ao longo do ano e não apresentou crescimento típico entre os dois períodos comparados.
+
+
+O Grupo 2, “Em alta e concentrada”, reúne 644 municípios (36\%). Sua incidência mediana é 22\% superior à geral, o coeficiente de variação é 29\% maior e a concentração sazonal, 21\% maior. A tendência mediana é de +175 casos por 100 mil habitantes. São municípios em que a dengue ocorre em surtos mais irregulares, com casos concentrados em poucos meses, e que apresentaram crescimento no período mais recente.
+
+
+Essas diferenças ocorrem em variáveis usadas para formar os grupos e, portanto, eram esperadas pela própria construção do método: elas descrevem os perfis, mas não constituem por si sós um achado. É informativo, por outro lado, que a proporção de anos de alta incidência, que não entrou no modelo, tenha a mesma mediana nos dois grupos (0,19). Ou seja, contar anos epidêmicos não bastaria para distinguir esses perfis.
+
+\subsection{Distribuição por estado}
+
+Os dois perfis estão presentes nos nove estados, mas em proporções diferentes (Tabela 3 e Figura 2). O grupo em alta e concentrada vai de 18\% dos municípios em Alagoas a 53\% na Bahia, o único estado em que é majoritário. A proporção não acompanha diretamente o nível de incidência estadual: o Rio Grande do Norte, que teve a maior incidência média na segunda unidade, tem 29\% dos seus municípios nesse grupo, proporção próxima à do Maranhão (31\%), estado de menor incidência média.
+
+\begin{table}[H]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Distribuição dos municípios entre os grupos, por UF}
+\begin{tabularx}{\textwidth}{CCCC}\toprule
+\textbf{UF} & \textbf{Municípios} & \textbf{Estável, sem crescimento} & \textbf{Em alta e concentrada} \\ \midrule
+AL & 102 & 82,4\% & 17,6\% \\
+BA & 417 & 46,5\% & 53,5\% \\
+CE & 184 & 76,1\% & 23,9\% \\
+MA & 217 & 68,7\% & 31,3\% \\
+PB & 223 & 64,1\% & 35,9\% \\
+PE & 185 & 74,1\% & 25,9\% \\
+PI & 224 & 56,2\% & 43,8\% \\
+RN & 167 & 70,7\% & 29,3\% \\
+SE & 75 & 78,7\% & 21,3\% \\
+\bottomrule\end{tabularx}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{grupos_por_uf.png}\caption{Percentual de municípios no grupo em alta e concentrada, por UF}\end{figure}
+\subsection{Porte populacional}
+
+O perfil em alta e concentrada torna-se menos frequente à medida que o porte do município aumenta (Tabela 4 e Figura 3). Ele reúne 41\% dos municípios com até 10 mil habitantes e 10\% daqueles com mais de 100 mil. Esse resultado deve ser lido com cautela, pois em municípios pequenos poucos casos alteram muito a taxa de incidência, o que pode aumentar a variabilidade medida. Além disso, as faixas de maior porte têm poucos municípios.
+
+\begin{table}[H]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Distribuição dos municípios entre os grupos, por porte populacional}
+\begin{tabularx}{\textwidth}{CCCC}\toprule
+\textbf{Porte} & \textbf{Municípios} & \textbf{Estável, sem crescimento} & \textbf{Em alta e concentrada} \\ \midrule
+Até 10 mil & 609 & 59,3\% & 40,7\% \\
+10 a 20 mil & 583 & 60,4\% & 39,6\% \\
+20 a 50 mil & 431 & 68,9\% & 31,1\% \\
+50 a 100 mil & 113 & 77,9\% & 22,1\% \\
+Mais de 100 mil & 58 & 89,7\% & 10,3\% \\
+\bottomrule\end{tabularx}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{grupos_por_porte.png}\caption{Composição dos grupos por porte populacional}\end{figure}
+\subsection{O ano de 2024}
+
+O ano de 2024, de maior incidência regional na série, não se manifestou da mesma forma nos dois perfis (Tabela 5 e Figura 4). No grupo estável, a incidência mediana em 2024 foi de 138 casos por 100 mil habitantes, abaixo da mediana histórica do grupo (185). No grupo em alta e concentrada, foi de 334, acima da mediana histórica (251). A comparação é descritiva, uma vez que 2024 integra o período usado para construir as variáveis do modelo.
+
+\begin{table}[H]\centering\singlespacing\small\setlength{\tabcolsep}{4pt}
+\caption{Incidência em 2024 e incidência histórica, por grupo}
+\begin{tabularx}{\textwidth}{CCCC}\toprule
+\textbf{Grupo} & \textbf{Mediana histórica (por 100 mil)} & \textbf{Mediana em 2024 (por 100 mil)} & \textbf{Municípios acima do próprio histórico} \\ \midrule
+Estável, sem crescimento & 185 & 138 & 46,7\% \\
+Em alta e concentrada & 251 & 334 & 57,3\% \\
+\bottomrule\end{tabularx}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{grupos_2024.png}\caption{Incidência mediana em 2024 comparada ao histórico, por grupo}\end{figure}
+\subsection{Composição demográfica dos casos}
+
+A composição demográfica dos casos é muito semelhante entre os grupos (Tabela 6). O percentual mediano de mulheres é de 58\% em ambos e a idade mediana difere em um ano. A maior diferença aparece nos casos em pessoas com 60 anos ou mais: 8,4\% no grupo estável e 10,0\% no grupo em alta. Sexo e idade, portanto, pouco contribuem para distinguir os dois perfis.
+
+\begin{table}[H]\centering\singlespacing\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Características dos casos por grupo (medianas municipais)}
+\begin{tabularx}{\textwidth}{CCCCC}\toprule
+\textbf{Grupo} & \textbf{Mulheres} & \textbf{Idade mediana} & \textbf{60 anos ou mais} & \textbf{Casos confirmados} \\ \midrule
+Estável, sem crescimento & 57,9\% & 28 anos & 8,4\% & 63,7\% \\
+Em alta e concentrada & 58,0\% & 29 anos & 10,0\% & 60,9\% \\
+Todos & 57,9\% & 28 anos & 8,9\% & 62,6\% \\
+\bottomrule\end{tabularx}\end{table}
+\clearpage\section{Discussão}
+\subsection{O que os grupos indicam}
+
+Os resultados indicam que a dengue não se comporta da mesma forma em todo o Nordeste. Em relação às perguntas definidas no início do projeto, foi possível identificar dois perfis predominantes de municípios: um estável, sem crescimento (64\%), e outro em alta e com casos concentrados (36\%). Os dois perfis aparecem nos nove estados, o que mostra que municípios de estados diferentes podem ter padrões semelhantes de ocorrência da doença. O perfil em alta e concentrada apresenta, ao mesmo tempo, maior intensidade, maior variabilidade e maior concentração sazonal. O ano de 2024 se manifestou de forma diferente nos dois perfis, e a composição dos casos por sexo e idade foi muito semelhante entre eles.
+
+\subsection{O que o agrupamento acrescenta à segunda unidade}
+
+Na segunda unidade, cada dimensão foi analisada separadamente. O agrupamento combina intensidade, variabilidade, sazonalidade e tendência em cada município e, com isso, permite três leituras que a análise exploratória não oferecia.
+
+\begin{itemize}
+\item O nível de incidência do estado não antecipa o perfil dos seus municípios. O Rio Grande do Norte, de maior incidência média, e o Maranhão, de menor, têm proporções próximas de municípios no grupo em alta (29\% e 31\%).
+\item O perfil da dengue se relaciona com o porte populacional. O grupo em alta e concentrada reúne 41\% dos municípios com até 10 mil habitantes e 10\% daqueles com mais de 100 mil.
+\item O ano recorde da região não foi vivido da mesma forma por todos os municípios. A incidência mediana em 2024 ficou abaixo do histórico no grupo estável e acima no grupo em alta, uma diferença que o valor regional agregado não revela.
+\end{itemize}
+
+Além disso, o sentido da sazonalidade se amplia. Na segunda unidade, o foco estava em quando os casos ocorrem. O agrupamento mostra que os municípios também se distinguem por quanto os casos se concentram no tempo (mediana de 0,50 no grupo estável e de 0,68 no grupo em alta).
+
+\subsection{Possíveis usos em um contexto real}
+
+Os perfis podem servir como um critério complementar para organizar ações de vigilância e prevenção. Em municípios do grupo em alta e concentrada, em que os casos se acumulam em poucos meses, o planejamento antecipado ao período crítico (controle vetorial, estoque de insumos e preparação da rede de atendimento) tende a ser especialmente relevante. Nos municípios do grupo estável, em que os casos se distribuem mais ao longo do ano, a manutenção de ações contínuas pode ser mais adequada.
+
+
+Esse uso deve ser entendido como ponto de partida para a investigação local. O agrupamento é descritivo, não identifica as causas das diferenças e não foi validado como instrumento de previsão.
+
+\subsection{Limitações}
+\begin{itemize}
+\item Separação entre os grupos: a silhueta média é baixa (0,25), de modo que os grupos se sobrepõem e muitos municípios ficam próximos da fronteira entre os perfis.
+\item Notificação: os dados estão sujeitos a subnotificação e a diferenças na capacidade de registro entre municípios e ao longo dos 26 anos.
+\item Municípios pequenos: poucos casos produzem grandes variações na taxa, o que pode inflar a variabilidade e influenciar a relação observada com o porte.
+\item Método: o K-Means é sensível a valores extremos, que foram mantidos, e supõe grupos de formato arredondado. A estabilidade foi testada apenas em relação à semente aleatória.
+\item Tendência: a comparação entre as médias de dois blocos de 13 anos resume a evolução de forma simples e não distingue crescimento gradual de saltos provocados por epidemias específicas.
+\item Ano de 2024: como 2024 participa do cálculo das variáveis, a comparação desse ano entre os grupos não constitui uma validação independente.
+\end{itemize}
+\subsection{Propostas de melhoria}
+
+Como melhorias, propomos refazer o agrupamento sem o ano de 2024, para utilizá-lo como período de teste, e comparar o resultado com o do agrupamento hierárquico. Também propomos avaliar a sensibilidade dos perfis à retirada dos outliers e à adoção de um número mínimo de casos e examinar se a solução com quatro grupos, sugerida pelo cotovelo, revela subperfis de interesse epidemiológico.
+
+\clearpage\section{Conclusão}
+\subsection{Principais descobertas}
+
+Este projeto agrupou os 1.794 municípios do Nordeste segundo a intensidade, a variabilidade, a sazonalidade e a evolução temporal da dengue entre 2000 e 2025. Foram identificados dois perfis: “Estável, sem crescimento”, com 1.150 municípios, e “Em alta e concentrada”, com 644. Os dois convivem em todos os estados, o perfil em alta é mais frequente nos municípios pequenos e o ano de 2024 se manifestou de maneira diferente em cada um.
+
+
+Retomando a pergunta inicial, a dengue não é igual em todo o Nordeste, e a diferença não se resume a haver estados com mais ou menos casos. Municípios de um mesmo estado podem ter trajetórias distintas, e municípios de estados diferentes podem se parecer. Conhecer esses perfis pode contribuir para que as ações de prevenção considerem não só quantos casos um município tem, mas também como eles ocorrem ao longo do tempo.
+
+\subsection{Estudos futuros}
+
+Trabalhos futuros podem incorporar variáveis climáticas, de saneamento e socioeconômicas para investigar fatores associados a cada perfil, incluir informações sobre os sorotipos em circulação e sobre a cobertura dos serviços de saúde e utilizar métodos que considerem a proximidade geográfica entre os municípios. Outra possibilidade é acompanhar os perfis em janelas de tempo, para identificar municípios que estejam migrando para o grupo em alta.
+
+\clearpage\section{Contribuições individuais}
+
+As contribuições abaixo podem ser verificadas no histórico de commits do repositório do projeto e no registro de uso de IA mantido nele.
+
+
+Maria Clara da Silva Bezerra foi responsável pelo cálculo da tendência temporal por município, pela descrição e seleção das variáveis do modelo (transformação logarítmica, análise de assimetria e de correlação) e pela modelagem com K-Means, incluindo a avaliação do número de grupos pelo cotovelo e pela silhueta e o teste de estabilidade com diferentes sementes.
+
+
+Rayani Gomes Bezerra foi responsável pela infraestrutura e pela extração dos dados: documentação do banco PostgreSQL e das fontes, extração dos atributos municipais a partir da base da segunda unidade, adaptação dos notebooks para execução com os arquivos CSV locais, definição documentada do recorte temporal e extração da incidência municipal de 2024.
+
+
+Suellen Rayssa Barbosa Ferraz foi responsável pela interpretação e nomeação dos grupos, pelo cruzamento com as variáveis externas, pela comparação com a segunda unidade, pelas visualizações dos resultados e pela organização da documentação e do repositório.
+
+
+Além dessas atribuições, as três integrantes participaram do desenvolvimento do relatório técnico e da apresentação do projeto.
+
+\clearpage\section{Declaração de uso de IA generativa}
+
+O grupo utilizou ferramentas de IA generativa durante o desenvolvimento do projeto, conforme permitido na disciplina:
+
+\begin{itemize}
+\item Codex (GPT-6), utilizado na documentação do banco e das fontes, na extração e preparação da base municipal, no cálculo da tendência temporal, na descrição das variáveis e na modelagem com K-Means;
+\item Claude Code (Claude Sonnet 5.5), utilizado na organização das especificações e do repositório, na interpretação dos grupos, na comparação com a segunda unidade, na produção das figuras, no desenvolvimento e na revisão do dashboard, na elaboração e revisão dos slides e na redação e formatação deste relatório.
+\end{itemize}
+
+A verificação dos resultados incluiu a execução dos notebooks com os dados do projeto, a conferência das contagens da base (1.794 códigos de município únicos, nove UFs), a conciliação de totais com os dados de origem, o teste de estabilidade do agrupamento com cinco sementes adicionais e a conferência dos números citados contra as saídas dos notebooks e as tabelas geradas. A consulta SQL atualizada com a tendência temporal não foi reexecutada no PostgreSQL. O CSV correspondente foi calculado a partir do backup da base da segunda unidade e conciliado com valores já publicados.
+
+
+O registro detalhado por data, integrante, ferramenta, etapa e forma de verificação está disponível no repositório, no arquivo .agents/specs/05\_uso\_ia.md. O grupo é responsável por todo o conteúdo entregue.
+
+\clearpage\section*{Referências}
+\addcontentsline{toc}{section}{Referências}\begingroup\singlespacing\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{10pt}
+
+BRASIL. Ministério da Saúde. Sistema de Informação de Agravos de Notificação (SINAN): dengue. OpenDataSUS, [2026]. Disponível em: \url{https://dados.gov.br/dados/conjuntos-dados/arboviroses-dengue}. Acesso em: 16 dez. 2026.
+
+
+CHAPMAN, P. et al. CRISP-DM 1.0: step-by-step data mining guide. [S. l.]: SPSS, 2000.
+
+
+HARRIS, C. R. et al. Array programming with NumPy. Nature, v. 585, p. 357-362, 2020.
+
+
+HUBERT, L.; ARABIE, P. Comparing partitions. Journal of Classification, v. 2, p. 193-218, 1985.
+
+
+HUNTER, J. D. Matplotlib: a 2D graphics environment. Computing in Science \& Engineering, v. 9, n. 3, p. 90-95, 2007.
+
+
+INSTITUTO BRASILEIRO DE GEOGRAFIA E ESTATÍSTICA (IBGE). Sistema IBGE de Recuperação Automática (SIDRA). [2026]. Disponível em: \url{https://sidra.ibge.gov.br}. Acesso em: 16 dez. 2026.
+
+
+LLOYD, S. P. Least squares quantization in PCM. IEEE Transactions on Information Theory, v. 28, n. 2, p. 129-137, 1982.
+
+
+MCKINNEY, W. Data structures for statistical computing in Python. In: PYTHON IN SCIENCE CONFERENCE, 9., 2010, Austin. Proceedings [...]. 2010. p. 56-61.
+
+
+PEDREGOSA, F. et al. Scikit-learn: machine learning in Python. Journal of Machine Learning Research, v. 12, p. 2825-2830, 2011.
+
+
+ROUSSEEUW, P. J. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, v. 20, p. 53-65, 1987.
+
+\par\endgroup
+\end{document}
